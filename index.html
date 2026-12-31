@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ms"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
+<title>BAK3122 • Teleprompter</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1117;color:#f7fafb;font:16px/1.45 "Segoe UI",Arial,sans-serif;margin:0;--mint:#75ebbd;--muted:#a8b6c3;--line:#2a3744}main{width:min(1120px,94%);margin:auto;min-height:100svh;display:flex;flex-direction:column;padding:0 0 18px}header,footer,.line,.grp,.actions,.font,.switch{display:flex;align-items:center;gap:10px}header,footer,.line{justify-content:space-between}header{min-height:74px;flex-wrap:wrap;padding:10px 0}header strong{font-size:18px;letter-spacing:-.4px}.sub{color:var(--muted);font-weight:400}.logo{display:flex;gap:3px;align-items:center;margin-right:4px}.logo i{width:4px;background:var(--mint);border-radius:5px;height:12px}.logo i:nth-child(2){height:23px}.logo i:nth-child(3){height:31px}.logo i:nth-child(4){height:19px}
+button,select,a,.box{line-height:1.25;font-family:inherit;font-size:15px;font-weight:600;background:#1c2631;color:inherit;border:1px solid #344251;border-radius:12px;padding:12px 15px;cursor:pointer;transition:background .16s;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,a:hover,select:hover{background:#2b3946}button:disabled,select:disabled{opacity:.42;cursor:default}.font{gap:5px}.font button{font-size:14px;padding:7px 10px;min-height:35px;background:none}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #91bfff;outline-offset:2px}
+#stage{background:#131c25;border:1px solid #304052;border-radius:23px;flex:1;display:flex;flex-direction:column;padding:24px 32px 20px;min-height:380px;position:relative;overflow:hidden;--hi:#a6c9ff}
+#stage.go{--hi:var(--mint);border-color:#429a7e;background:#10221f}#stage.last{--hi:#ffce7e;border-color:#b88140}#phase{font-size:clamp(16px,1.7vw,21px);font-weight:700;color:var(--hi);display:flex;align-items:center;gap:10px}
+#phase:before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}#sec{font-size:clamp(20px,2vw,27px);font-weight:650;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--hi)}#num{color:var(--muted);font-weight:600}#limit,#line{height:5px;border-radius:8px;background:#ffffff19;overflow:hidden;margin-top:16px}#limit b,#line b{display:block;width:100%;background:var(--hi);height:100%;border-radius:10px;transform-origin:left}
+#center{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:18px;padding:25px 0}#q{font-size:clamp(17px,1.75vw,24px);font-weight:500;color:#bed0df}#rumi{font-size:clamp(22px,4.1vw,52px);line-height:1.22;letter-spacing:-.025em;font-weight:730;white-space:pre-line;overflow-wrap:break-word;text-wrap:balance;width:100%}.go #rumi{color:#edfff6}#arab{font-family:"Traditional Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(23px,2.65vw,35px);color:#cfdeea;line-height:1.66}#meaning{color:var(--muted);font-size:16px}#bottom{color:var(--muted);font-size:14px;min-height:30px}#state{padding-left:1px;font-weight:600}.red{color:#ff8586}#clock{font-variant-numeric:tabular-nums}#line{flex:1;margin:0}#line b{background:#9eb4c5}
+footer{flex-wrap:wrap;gap:14px;padding:20px 0 9px}.actions,.switch{flex-wrap:wrap}#start,.save{background:var(--mint);color:#082a20;border-color:transparent}#start:hover,.save:hover{background:#b4ffdf}#start:before{content:"";background:#123c30;width:13px;height:13px;border-radius:50%}#stop{background:#562d39;color:#ffdada;border-color:#7b3d51}#stop:before{content:"";width:11px;height:11px;background:#ff9397;border-radius:2px}#hint{font-size:14px;color:var(--muted);margin:4px 0}#error{margin:5px 0;color:#ffc884}#recordings{display:grid;gap:10px;margin-top:10px}.take{background:#14222a;padding:12px 15px;border-radius:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.take audio{flex:1;min-width:170px;height:40px}.take small{color:#ffca7a;width:100%}#mic{height:7px;width:80px;border-radius:6px;background:#3b4852;overflow:hidden}#mic i{display:block;background:var(--mint);height:100%;transform-origin:left;transform:scaleX(0)}[hidden]{display:none!important}.active #stage{min-height:calc(100svh - 198px)}.active #recordings{display:none}.active footer{justify-content:center}.active #hint{text-align:center}.active main{padding-bottom:6px}
+@media(max-width:900px){footer{justify-content:center}.sub{display:none}#stage{padding:19px 20px 15px}#center{gap:14px}button,select,a{padding:11px 14px}}
+@media(max-width:620px){header{min-height:55px}header strong{font-size:16px}#stage{border-radius:16px;padding:15px 12px;min-height:370px}#center{gap:13px;padding:25px 0}#meaning{font-size:14px}#num{font-size:13px}button,select,a{padding:10px;font-size:14px;min-height:39px}.grp,.switch,.actions{gap:6px}.actions,.switch{width:100%;justify-content:center}footer{padding:12px 0 6px;gap:9px}.switch select{flex:1;max-width:50%}.font button{font-size:13px;padding:6px 9px}.actions button{flex:1}#hint{font-size:13px}#bottom{font-size:12px}#sec{font-size:18px}#phase{font-size:15px}.active #stage{min-height:calc(100svh - 171px)}.take audio{flex-basis:100%}}
+@media(max-height:640px){header{min-height:47px;padding:6px 0}#stage{padding:9px 18px;min-height:200px}#center{padding:10px 0;gap:6px}#limit{margin-top:6px}#arab{font-size:22px}#meaning{display:none}#q{font-size:16px}#rumi{font-size:clamp(21px,6.4vh,38px)}footer{padding:8px 0;gap:7px}#hint{margin:0}.active #stage{min-height:auto}}
+@media(max-height:480px){.active header,.active #hint,.active #arab{display:none}.active #stage{margin-top:6px}.active #bottom{min-height:16px}}
+main{width:min(1180px,95%)}#stage{padding:20px 28px 14px}header{min-height:66px}#limit{margin-top:11px;height:4px}
+#reading{display:flex;flex:1;align-items:center;gap:20px;min-width:0;padding:14px 0}#center{padding:0;min-width:0;gap:16px;max-width:100%}
+#cameraPanel{display:flex;flex-direction:column;align-items:stretch;width:clamp(195px,24vw,310px);gap:9px;align-self:center}
+#cameraView{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;max-height:35svh;border:1px solid #6c8394;background:#05080a;border-radius:15px}
+#cameraView.front{transform:scaleX(-1)}#lens{display:block;min-width:0;width:100%;text-overflow:ellipsis;min-height:36px;font-size:13px;padding:7px 10px}
+.camming #rumi{font-size:clamp(22px,3.35vw,46px)}.camming #arab{font-size:clamp(22px,2.4vw,31px)}
+#camera[aria-pressed=true]{background:#193a34;color:var(--mint);border-color:#357b6e}
+.camIcon{display:block;width:15px;height:12px;border:1.8px solid;border-radius:3px;position:relative;margin-right:6px}.camIcon:after{content:"";position:absolute;left:calc(100% + 3px);height:10px;width:5px;background:currentColor;clip-path:polygon(0 30%,100% 0,100% 100%,0 70%);top:-1px}
+#bottom{gap:6px;flex-wrap:wrap}#bottom .grp{gap:6px}#bottom button{border:1px solid #ffffff24;font-size:13px;letter-spacing:.2px;padding:6px 9px;min-height:31px;border-radius:9px;background:#ffffff07;color:#d2dfea}
+#bottom button:hover{background:#ffffff21}#mic{width:58px}#runtime{font-variant-numeric:tabular-nums;font-size:13px}
+#scrubber{display:flex;align-items:center;gap:13px;color:#e7f2f8;font:600 14px/1.2 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none}
+#scrubber .track{position:relative;flex:1;min-width:0;height:40px}#scrubber .rail{position:absolute;height:7px;left:9px;right:9px;top:50%;transform:translateY(-50%);background:#3a485a;pointer-events:none;border-radius:8px;overflow:hidden}
+#elapsed{display:block;background:var(--mint);width:100%;height:100%;transform-origin:left}#marks i{display:block;position:absolute;top:0;height:100%;width:2px;background:#0f1922bc}
+#seek{position:relative;height:100%;width:100%;margin:0;display:block;appearance:none;-webkit-appearance:none;background:transparent;cursor:grab;accent-color:var(--mint);touch-action:none}
+#seek:active{cursor:grabbing}#seek:disabled{opacity:.55;cursor:default}#seek:focus-visible{outline:2px solid #a3d3ff;outline-offset:0;border-radius:6px}
+#seek::-webkit-slider-runnable-track{height:7px;background:transparent}
+#seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:18px;width:18px;border:2px solid #fff;border-radius:50%;background:#62ddaf;margin-top:-5.5px;box-shadow:0 1px 6px #01020488}
+#seek::-moz-range-track{height:7px;background:transparent}
+#seek::-moz-range-thumb{height:14px;width:14px;border:2px solid #fff;border-radius:50%;background:#62ddaf}
+footer{padding-top:15px}.active footer{justify-content:space-between}.active #hint{text-align:left}.active #stage{min-height:320px}
+#hint{margin-top:0}#error:empty,#recordings:empty{display:none}#recordings{grid-template-columns:minmax(0,1fr)}.take{min-width:0}.take video{display:block;width:100%;max-height:52vh;background:#080b0e;border-radius:11px}.take strong{margin-right:auto}.take a{white-space:nowrap}
+@media(max-width:1000px){footer,.active footer{justify-content:center;padding-top:10px;gap:8px}.actions,.switch{gap:7px}#cameraPanel{width:23vw}#stage{padding:16px 18px 10px}#reading{gap:13px}#rumi,.camming #rumi{font-size:clamp(24px,4.15vw,42px)}#center{gap:11px}header{min-height:58px}button,select{padding:10px 12px;font-size:14px;min-height:40px}}
+@media(max-width:720px){main{width:95%;padding-bottom:9px}#stage{padding:12px 14px 6px}#reading{padding:14px 0;gap:9px}.camming #reading{flex-direction:column-reverse;justify-content:center}.camming #center{flex:0;width:100%}#cameraPanel{width:100%;flex-direction:row;align-items:center;justify-content:center}#cameraView{width:auto;height:clamp(70px,13svh,130px);max-width:50%}#lens{max-width:45%}#center{gap:9px}#rumi,.camming #rumi{font-size:clamp(22px,5.7vw,32px)}#arab,.camming #arab{font-size:22px;line-height:1.5}#num{font-size:13px}#meaning{font-size:14px}.switch,.actions{justify-content:center;width:100%}#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#actions button{padding:9px 6px;gap:5px}#bottom button{font-size:12px;padding:5px 7px;min-height:29px}#mic{width:35px}#scrubber{gap:8px;font-size:13px}#state,#runtime{font-size:12px}#limit{margin-top:7px}#hint,#error{font-size:13px}#total,#now{min-width:3ch}.take{padding:11px}.take video{max-height:45vh}.active #stage{min-height:260px}.active.camming #meaning{display:none}}
+@media(max-height:675px){#stage,.active #stage{padding:9px 16px 5px;min-height:215px}#center{gap:6px}#meaning{display:none}#reading{padding:8px 0}#scrubber .track{height:30px}#limit{margin-top:6px}header{min-height:44px;padding:6px 0}footer{padding:8px 0 5px}#rumi,.camming #rumi{font-size:clamp(22px,5.8vh,38px)}#arab,.camming #arab{line-height:1.5;font-size:22px}}
+@media(max-height:490px){.active #reading{flex-direction:row}.active #cameraPanel{width:24%}.active #cameraView{width:100%;max-width:100%;height:auto;max-height:25vh}.active #center{flex:1}#rumi,.camming #rumi{font-size:clamp(19px,5.9vh,30px)}.active #stage{min-height:170px}.active footer{justify-content:center}.active #settings{width:auto}.active .actions{width:auto}.active #hint{display:none}}
+#importer{min-height:100svh;width:100%;padding:22px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#1a3036,#0c1117 68%)}
+#importer article{width:min(500px,100%);min-width:0;padding:clamp(23px,5vw,42px);background:#141e28;border:1px solid #344453;border-radius:24px;box-shadow:0 25px 80px #01060a47}
+#importer h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.045em;margin:24px 0 11px}
+#importer p{color:#b9c8d4;margin:0 0 23px;font-size:16px;line-height:1.55}
+#importer strong{color:#87e8bd;font-size:16px;letter-spacing:.06em}
+#importer b{word-break:break-word;color:white}#importer small{color:#9eafbf;display:block;margin-top:21px;border-top:1px solid #35414f;padding-top:16px;font-size:14px}
+#pick{display:flex;position:relative;align-items:center;justify-content:center;cursor:pointer;width:100%;background:#75ebbd;color:#092c20;border-radius:12px;font-weight:650;padding:15px 12px}
+#pick:focus-within{outline:3px solid #a3d3ff;outline-offset:4px}#pick:hover{background:#abf6d6}
+#selectLesson{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#notice{color:#ffce7e;font-size:14px;margin:0 0 12px}#notice:empty{display:none}#remember{cursor:pointer;display:flex;gap:9px;align-items:center;margin:15px 0 0;font-size:14px}#keep{width:17px;height:17px;accent-color:#75ebbd}
+.active #unload{display:none}#unload{font-size:13px}.font{flex-wrap:wrap}
+</style>
+</head><body>
+<section id="importer"><article>
+<div class="grp"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>BAK3122</strong></div>
+<h1>Latihan lisan</h1><p>Pilih <b>BAK3122-Teleprompter.html</b> untuk buka audio soalan dan skrip jawapan.</p>
+<div id="notice" role="status"></div><label id="pick">Pilih fail latihan<input type="file" accept=".html,.htm,text/html" id="selectLesson" disabled aria-label="Pilih fail latihan"></label>
+<label id="remember"><input type="checkbox" id="keep">Ingat fail dalam pelayar ini</label>
+<small>Fail latihan dan rakaman kamera atau mikrofon kekal pada peranti ini.</small>
+<noscript>Aktifkan JavaScript untuk membuka latihan.</noscript></article></section>
+<main id="app" hidden><header><div class="grp"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>BAK3122 <span class="sub"> &nbsp; / &nbsp; Latihan lisan</span></strong></div>
+<div class="font"><button id="unload">Tukar fail</button><button id="script" aria-pressed="false">Rumi sahaja</button><button id="small" aria-label="Kecilkan teks">A−</button><button id="big" aria-label="Besarkan teks">A+</button></div></header>
+<section id="stage">
+<div class="line"><div id="phase" role="status">Sedia</div><div class="grp"><span id="num"></span><span id="sec"></span></div></div>
+<div id="limit"><b id="fill"></b></div>
+<div id="reading">
+  <div id="center"><div id="q"></div><div id="rumi"></div><div id="arab" dir="rtl" lang="ar"></div><div id="meaning"></div></div>
+  <aside id="cameraPanel" hidden>
+    <video id="cameraView" muted autoplay playsinline disablepictureinpicture aria-label="Pratonton kamera"></video>
+    <select id="lens" aria-label="Pilih kamera" hidden></select>
+  </aside>
+</div>
+<div id="bottom" class="line">
+  <div class="grp"><span id="state">Pratonton</span><span id="mic" hidden><i id="level"></i></span><span id="runtime"></span></div>
+  <div class="grp">
+    <button id="home" title="Kembali ke permulaan" aria-label="Kembali ke permulaan">|◀</button>
+    <button id="back" aria-label="Undur lima saat">−5 s</button>
+    <button id="forward" aria-label="Maju lima saat">+5 s</button>
+  </div>
+</div>
+<div id="scrubber">
+  <span id="now">0:00</span>
+  <div class="track"><div class="rail"><b id="elapsed"></b><div id="marks"></div></div>
+    <input type="range" id="seek" min="0" max="283.13" step="0.01" value="0" aria-label="Garis masa soalan, dalam saat"></div>
+  <span id="total">4:43</span>
+</div>
+</section>
+<footer>
+ <div class="switch" id="settings">
+   <select id="mode" aria-label="Pilih sela masa"><option value="ten">Jeda 10 saat</option><option value="orig">Jeda asal</option></select>
+   <select id="choose" aria-label="Lompat ke soalan"></select>
+ </div>
+ <div class="actions" id="actions">
+   <button id="practice">▶ Latihan</button>
+   <button id="camera" type="button" aria-pressed="false"><span class="camIcon" aria-hidden="true"></span><span id="cameraLabel">Hidupkan kamera</span></button>
+   <button id="test">Uji mikrofon</button>
+   <button id="start">Rakam audio</button>
+ </div>
+ <div class="actions" id="live" hidden><button id="pause">Jeda</button><button id="stop">Henti</button></div>
+</footer>
+<div id="hint"></div><div id="error" role="alert"></div><div id="recordings" aria-live="polite"></div>
+<noscript>Buka fail ini terus dalam Chrome atau Edge dengan JavaScript diaktifkan.</noscript></main>
+
+<script>
+'use strict';
+const picker=document.getElementById('selectLesson'),entryPanel=document.getElementById('importer'),promptText=document.getElementById('notice'),keep=document.getElementById('keep');
+let activeLesson=false;
+function verifyLesson(data){
+ if(!Array.isArray(data?.rows)||data.rows.length!==20||!data.rows.every(r=>Array.isArray(r)&&r.length===4&&r.every(v=>typeof v==='string'&&v.length<1200)))throw Error('Skrip latihan tidak lengkap.');
+ if(typeof data.mp3!=='string'||data.mp3.length<10000||data.mp3.length>16000000||/[^A-Za-z0-9+/=]/.test(data.mp3))throw Error('Audio latihan tidak dijumpai.');
+ return {rows:data.rows,mp3:data.mp3};
+}
+function parseFile(html){
+ const text=html.match(/\bconst\s+rows\s*=\s*(\[.*\])\s*;[ \t]*$/m),clip=html.match(/\bconst\s+mp3\s*=\s*"([A-Za-z0-9+/=]+)"\s*;/);
+ if(!text||!clip)throw Error('Pilih fail BAK3122-Teleprompter.html yang mengandungi skrip dan audio asal.');
+ let rows;try{rows=JSON.parse(text[1])}catch{throw Error('Skrip dalam fail tidak dapat dibaca.')}
+ return verifyLesson({rows,mp3:clip[1]});
+}
+function savedLesson(action,data){
+ return new Promise((resolve,reject)=>{
+   const request=indexedDB.open('bak3122-local-v1',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('latihan');
+   request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error('Storan pelayar tidak tersedia.'));
+   request.onsuccess=()=>{
+    const db=request.result;
+    const tx=db.transaction('latihan',action==='get'?'readonly':'readwrite'),st=tx.objectStore('latihan');
+    const op=action==='get'?st.get('current'):action==='delete'?st.delete('current'):st.put(data,'current');
+    tx.oncomplete=()=>{db.close();resolve(op.result)};tx.onabort=()=>{db.close();reject(tx.error)};
+   }
+ });
+}
+function openLesson(data,saved){
+ if(activeLesson)return;
+ activeLesson=true;entryPanel.hidden=true;document.getElementById('app').hidden=false;
+ runExercise(data,saved);
+}
+async function chooseLesson(file){
+ if(!file||activeLesson)return;
+ picker.disabled=true;promptText.textContent='Membaca audio dan skrip pada peranti ini…';
+ try{
+  if(file.size>20000000)throw Error('Fail terlalu besar. Pilih fail HTML latihan asal.');
+  const data=parseFile(await file.text());
+  let saved=false;
+  if(keep.checked){try{await savedLesson('put',data);saved=true}catch{}}
+  openLesson(data,saved);
+  if(keep.checked&&!saved)document.getElementById('error').textContent='Pelayar tidak dapat mengingati fail. Latihan masih boleh digunakan sekarang.';
+ }catch(e){promptText.textContent=e.message;picker.disabled=false;picker.value=''}
+}
+picker.addEventListener('change',()=>chooseLesson(picker.files[0]));
+entryPanel.addEventListener('dragover',e=>{e.preventDefault()});
+entryPanel.addEventListener('drop',e=>{e.preventDefault();if(!picker.disabled)chooseLesson(e.dataTransfer.files[0])});
+(async()=>{
+ try{const data=await savedLesson('get');if(data)openLesson(verifyLesson(data),true)}
+ catch{}finally{picker.disabled=false}
+})();
+
+function runExercise({rows,mp3},saved){
+
+const times=[[0, 12.27], [17.36, 18.6], [24.3, 26.02], [33.22, 36.98], [44.53, 46.8], [53.23, 55.14], [63.42, 65.15], [71.4, 73.83], [83.57, 87.92], [94.47, 100.11], [107.12, 109.22], [117.36, 120.55], [128.56, 132.76], [140.91, 144.1], [152.55, 156.36], [164.84, 167.98], [176.35, 180.06], [190.77, 193.91], [205.48, 212.54], [220.96, 236.77388]];
+const el=id=>document.getElementById(id), show=(id,b)=>el(id).hidden=!b, put=(id,s)=>{if(el(id).textContent!==s)el(id).textContent=s};
+const clamp=x=>Math.max(0,Math.min(1,x)), fmt=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,Math.floor(t%60))).padStart(2,'0');
+const at=(i)=>i===0?'Salam':i===19?'Penutup':'Soalan '+i;
+rows.forEach((r,i)=>el('choose').add(new Option(i?at(i):'Salam',i)));
+function plan(ten){
+ let offset=0;
+ return times.map(([a,b],i)=>{
+   const cut=Math.max(0,a-.17),end=i===19?236.77388:b+.17;
+   const begin=ten?offset:i===0?0:cut;
+   const talk=begin+(i===19?225.96-cut:end-cut);
+   const until=ten&&i<19?talk+10:i===19?begin+232.0-cut:times[i+1][0]-.17;
+   offset=until;
+   return {cut,end,begin,talk,until,finish:begin+end-cut};
+ });
+}
+function render(i,force=false){
+ if(cur===i&&!force)return;
+ cur=i;const r=rows[i];put('q',i===0?'Balas salam selepas ustaz':r[0]);put('rumi',r[1].split(' / ').join('\n'));put('arab',r[2]);put('meaning',r[3]);
+ put('num',i&&i<19?i+' / 18':at(i));fit();
+}
+function fit(){
+ let e=el('rumi');e.style.fontSize='';
+ let size=Math.round(parseFloat(getComputedStyle(e).fontSize)*sz*(only?1.12:1));
+ e.style.fontSize=size+'px';
+ let h=innerHeight;
+ while(size>18&&(e.scrollWidth>e.clientWidth+1||e.offsetHeight>h*(only ? .49 : .33)||e.offsetHeight>parseFloat(getComputedStyle(e).lineHeight)*3.15)){
+   size--;e.style.fontSize=size+'px';
+ }
+}
+el('small').onclick=()=>{sz=Math.max(.74,sz-.12);fit()};
+el('big').onclick=()=>{sz=Math.min(1.55,sz+.12);fit()};
+el('script').onclick=()=>{only=!only;show('arab',!only);show('meaning',!only);put('script',only?'Rumi + Arab':'Rumi sahaja');el('script').setAttribute('aria-pressed',String(only));fit()};
+addEventListener('resize',()=>fit());
+function stylePhase(text,green,amber=false){
+ put('phase',text);el('stage').classList.toggle('go',green);el('stage').classList.toggle('last',amber);
+}
+async function sound(){
+ if(!ctx||ctx.state==='closed')ctx=new AudioContext();
+ await ctx.resume();
+ if(!decoded){
+   const bytes=Uint8Array.from(atob(mp3),s=>s.charCodeAt(0));
+   decoded=await ctx.decodeAudioData(bytes.buffer);
+ }
+ return decoded;
+}
+function audioTrack(buf,list,ten){
+ if(!ten)return buf;
+ const r=buf.sampleRate, out=ctx.createBuffer(1,Math.round(list[19].finish*r),r);
+ const target=out.getChannelData(0),data=buf.getChannelData(0);
+ const fade=Math.round(.11*r);
+ for(let s of list){
+   let n=Math.min(Math.round((s.end-s.cut)*r),target.length-Math.round(s.begin*r),data.length-Math.round(s.cut*r));
+   let j=Math.round(s.begin*r);
+   target.set(data.subarray(Math.round(s.cut*r),Math.round(s.cut*r)+n),j);
+   for(let k=0;k<fade;k++){let x=Math.sin(k*Math.PI/2/fade)**2;target[j+k]*=x;target[j+n-1-k]*=x}
+ }
+ return out;
+}
+function wav(buffer){
+ const len=buffer.length,n=buffer.numberOfChannels,sr=buffer.sampleRate;
+ const raw=new ArrayBuffer(44+len*2),d=new DataView(raw);
+ const str=(a,t)=>{for(let k=0;k<t.length;k++)d.setUint8(a+k,t.charCodeAt(k))};
+ str(0,'RIFF');d.setUint32(4,raw.byteLength-8,true);str(8,'WAVEfmt ');d.setUint32(16,16,true);
+ d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,2*sr,true);
+ d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,len*2,true);
+ let channels=Array.from({length:n},(_,k)=>buffer.getChannelData(k));
+ for(let k=0;k<len;k++){
+  let v=0;for(let c=0;c<n;c++)v+=channels[c][k];v=Math.max(-1,Math.min(1,v/n));d.setInt16(44+k*2,Math.round(v<0?v*32768:v*32767),true);
+ }
+ return new Blob([raw],{type:'audio/wav'});
+}
+function meter(s){
+ if(!s.an)return;
+ const b=s.values;s.an.getFloatTimeDomainData(b);let v=0;
+ for(const x of b)v+=x*x;
+ v=Math.sqrt(v/b.length);s.peak=Math.max(s.peak,v);
+ if(v>.005)s.hot++;
+ el('level').style.transform='scaleX('+clamp(5*Math.sqrt(v))+')';
+}
+let ctx,decoded,cur=-1,take=null,lock,sz=1,only=false,serial=0,unsaved=0;
+let list=plan(true),position=0,cam=null,requesting=false,dragging=false,camGeneration=0;
+const endOf=()=>list[19].finish, slider=el('seek');
+const bounded=x=>Math.max(0,Math.min(endOf(),Number(x)||0));
+function indexAt(t){let i=0;while(i<19&&t>=list[i+1].begin)i++;return i}
+function ticks(){
+ slider.max=endOf().toFixed(2);put('total',fmt(endOf()));const box=el('marks');box.replaceChildren();
+ for(let i=1;i<list.length;i++){let tick=document.createElement('i');tick.style.left=(100*list[i].begin/endOf())+'%';box.append(tick)}
+}
+function stamp(t,i){
+ let name=String(i);
+ if(el('choose').value!==name)el('choose').value=name;
+ put('now',fmt(t));
+ if(!dragging)slider.value=t.toFixed(2);
+ slider.setAttribute('aria-valuetext',at(i)+', '+fmt(t)+' / '+fmt(endOf()));
+ el('elapsed').style.transform='scaleX('+clamp(t/endOf())+')';
+}
+function onAir(s){return !!(s&&s.started&&!s.done)}
+function guide(t,s=null){
+ t=bounded(t);let i=indexAt(t),q=list[i],tail=i===19&&t>=q.until;
+ let waiting=s&&!s.paused&&!dragging&&ctx.currentTime<s.t0;
+ let speak=t>=q.talk&&t<q.until&&!waiting;
+ let left=waiting?s.t0-ctx.currentTime:tail?q.finish-t:speak?q.until-t:q.talk-t;
+ let span=waiting?s.lead:tail?q.finish-q.until:speak?q.until-q.talk:q.talk-q.begin;
+ if(s&&s.kind==='test'&&speak){left=s.end-t;span=5}
+ let active=s&&!s.paused&&!dragging&&!waiting;
+ let title=dragging?'Cari masa':!s?'Sedia':s.paused?'Dijeda':waiting?'Bersedia':tail?'Penutup':speak?'Giliran kau':i===0&&t<9.5?'Pembukaan':'Dengar soalan';
+ render(i);stylePhase(title,!!(active&&speak),!!(active&&speak&&left<=2));
+ put('sec',s&&!dragging?Math.max(0,Math.ceil(left))+' s':'');
+ el('fill').style.transform='scaleX('+(s&&!dragging?clamp(left/Math.max(.01,span)):0)+')';
+ stamp(t,i);
+}
+function readyHint(){
+ if(take)return;
+ put('hint',(position>.05?'Mula dari '+fmt(position)+' · '+at(indexAt(position))+'. ':'Seret garis masa untuk pilih tempat mula. ')+(cam?'Video merakam kamera, suara kau dan soalan. Pakai fon telinga.':'Pilih Latihan untuk dengar atau hidupkan kamera untuk rakam video.'));
+}
+function setButtons(){
+ const busy=!!take,v=!!cam,canSeek=!busy||(onAir(take)&&take.kind!=='test');
+ const isTest=busy&&take.kind==='test';
+ document.body.classList.toggle('active',busy);document.body.classList.toggle('camming',v);
+ show('actions',!busy);show('settings',!isTest);show('live',busy);
+ show('cameraPanel',v);show('lens',v&&!busy&&el('lens').options.length>1);
+ el('camera').setAttribute('aria-pressed',String(v));
+ put('cameraLabel',requesting?'Membuka…':v?'Matikan kamera':'Hidupkan kamera');
+ put('start',v?'Rakam video':'Rakam audio');put('test',v?'Uji video':'Uji mikrofon');
+ for(let key of ['start','camera','test','lens','practice'])el(key).disabled=busy||requesting;
+ el('mode').disabled=busy;
+ for(let key of ['seek','home','back','forward','choose'])el(key).disabled=!canSeek;
+ el('stop').disabled=!onAir(take);show('pause',onAir(take)&&!take.recording);
+ put('pause',take&&take.paused?'Sambung':'Jeda');put('stop',busy&&take.recording?'Henti & semak':'Tamat latihan');
+ show('mic',onAir(take)&&take.recording);
+ if(!busy){put('state','Pratonton');el('state').className='';put('runtime','');readyHint()}
+ fit();
+}
+function stopStream(stream){if(stream)stream.getTracks().forEach(tr=>{tr.onended=null;tr.stop()})}
+function cameraOff(){
+ camGeneration++;const previous=cam;cam=null;el('cameraView').srcObject=null;
+ stopStream(previous);el('lens').replaceChildren();setButtons();
+}
+function failReason(e,part){
+ if(e.name==='NotAllowedError'||e.name==='SecurityError')return 'Akses '+part+' disekat. Buka fail di Chrome atau Edge dan benarkan '+part+' apabila diminta.';
+ if(e.name==='NotFoundError'||e.name==='OverconstrainedError')return 'Tiada '+part+' yang sesuai. Semak sambungan peranti.';
+ if(e.name==='NotReadableError'||e.name==='AbortError')return 'Tidak dapat membuka '+part+'. Tutup aplikasi lain yang sedang menggunakannya dan cuba lagi.';
+ return e.message||'Cuba lagi menggunakan Chrome atau Edge.';
+}
+async function openCamera(id=''){
+ if(take||requesting)return;
+ if(!navigator.mediaDevices?.getUserMedia){put('error','Kamera tidak tersedia. Muat turun dan buka fail ini terus dalam Chrome atau Edge.');return}
+ requesting=true;put('error','');cameraOff();const ticket=camGeneration;
+ const view=el('cameraView'),lens=el('lens');
+ try{
+   const video={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}};
+   if(id)video.deviceId={exact:id};else video.facingMode={ideal:'user'};
+   const stream=await navigator.mediaDevices.getUserMedia({video,audio:false});
+   if(ticket!==camGeneration){stopStream(stream);return}
+   cam=stream;const track=cam.getVideoTracks()[0];
+   if(!track||track.readyState!=='live')throw Error('Kamera tidak menghantar video. Cuba lagi.');
+   const settings=track.getSettings?.()||{};
+   track.onended=()=>{
+    if(cam!==stream)return;
+    const current=take;
+    cameraOff();
+    if(onAir(current)&&current.video)finish(current,true,'Kamera terputus. Semak rakaman ini.');
+    else put('error','Kamera terputus. Hidupkan semula sebelum rakam video.');
+   };
+   view.classList.toggle('front',settings.facingMode!=='environment'&&!/back|belakang|rear/i.test(track.label||''));
+   view.muted=true;view.srcObject=stream;setButtons();await view.play();
+   try{
+    const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);
+    if(cam!==stream)return;
+    devices.forEach((d,i)=>lens.add(new Option(d.label||'Kamera '+(i+1),d.deviceId)));
+    if(devices.some(d=>d.deviceId===settings.deviceId))lens.value=settings.deviceId;
+   }catch{}
+ }catch(e){if(ticket===camGeneration){cameraOff();put('error',failReason(e,'kamera'))}}
+ finally{requesting=false;setButtons()}
+}
+el('camera').onclick=()=>cam?cameraOff():openCamera();
+el('lens').onchange=()=>openCamera(el('lens').value);
+async function keepAwake(){
+ try{if(navigator.wakeLock&&document.visibilityState==='visible'&&!lock){let l=await navigator.wakeLock.request('screen');if(!take||take.done||lock)l.release();else{lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}}}catch{}
+}
+function haltSource(s){
+ let src=s.src;s.src=null;if(!src)return;src.onended=null;try{src.stop()}catch{}src.disconnect()
+}
+function playFrom(s,t,lead=0){
+ haltSource(s);s.offset=t;s.lead=lead;s.t0=ctx.currentTime+lead;
+ if(s.paused)return;
+ if(t>=s.end-.005){finish(s,false);return}
+ let src=ctx.createBufferSource();s.src=src;src.buffer=s.buffer;
+ src.connect(ctx.destination);if(s.recording)src.connect(s.sourceGain);
+ src.onended=()=>{if(s.src===src&&!s.done&&!s.paused&&!dragging)finish(s,false)};
+ src.start(s.t0,t,Math.min(s.end,s.buffer.duration)-t);
+}
+function current(s){return Math.min(s.end,s.paused||dragging?s.offset:s.offset+Math.max(0,ctx.currentTime-s.t0))}
+function seek(t){
+ const s=take;
+ if(s&&(!onAir(s)||s.kind==='test'))return;
+ dragging=false;position=bounded(t);
+ if(s){
+  s.jumped=true;playFrom(s,position);
+  if(!s.done)guide(position,s)
+ }else{guide(position);readyHint()}
+}
+function drag(){
+ const s=take;
+ if(s&&(!onAir(s)||s.kind==='test'))return;
+ if(!dragging){dragging=true;if(s)haltSource(s)}
+ position=bounded(slider.value);
+ if(s)s.offset=position;
+ guide(position,s);if(!s)readyHint()
+}
+function release(){if(dragging)seek(slider.value)}
+slider.addEventListener('input',drag);
+slider.addEventListener('change',release);
+for(let evt of ['pointerup','pointercancel','blur','keyup'])slider.addEventListener(evt,release);
+el('home').onclick=()=>seek(0);
+el('back').onclick=()=>seek((onAir(take)?current(take):position)-5);
+el('forward').onclick=()=>seek((onAir(take)?current(take):position)+5);
+el('choose').onchange=()=>seek(list[Number(el('choose').value)].begin);
+el('mode').onchange=()=>{
+ if(take)return;
+ let i=indexAt(position),old=list[i],q=position-old.begin;
+ list=plan(el('mode').value==='ten');ticks();
+ if(position>=old.talk&&i<19)q=list[i].talk-list[i].begin+clamp((position-old.talk)/(old.until-old.talk))*(list[i].until-list[i].talk);
+ seek(list[i].begin+q);
+};
+el('pause').onclick=()=>{
+ const s=take;if(!onAir(s)||s.recording)return;
+ release();if(s.done)return;
+ if(s.paused){s.paused=false;playFrom(s,s.offset)}
+ else{s.offset=current(s);s.paused=true;haltSource(s)}
+ setButtons();guide(s.offset,s);
+};
+function frame(s){
+ if(s!==take||s.done)return;
+ if(!dragging)guide(current(s),s);meter(s);
+ if(s.recording)put('runtime',fmt((performance.now()-s.startedAt)/1000))
+}
+function clean(s,stopCamera=false){
+ if(s.clean)return;
+ s.clean=true;cancelAnimationFrame(s.raf);clearInterval(s.tick);
+ haltSource(s);stopStream(s.stream);
+ if(s.recDest)stopStream(s.recDest.stream);
+ for(let k of ['mic','mix','sourceGain','an'])s[k]?.disconnect();
+ if(lock){lock.release().catch(()=>{});lock=null}
+ if(stopCamera&&cam&&s.video)cameraOff();
+ s.buffer=null
+}
+function recorder(stream,video){
+ const options=video?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42001f,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'];
+ const settings={audioBitsPerSecond:128000};if(video)settings.videoBitsPerSecond=2600000;
+ for(const mimeType of options){
+  try{if(MediaRecorder.isTypeSupported(mimeType))return new MediaRecorder(stream,{...settings,mimeType})}catch{}
+ }
+ return new MediaRecorder(stream);
+}
+function wire(s){
+ s.mic=ctx.createMediaStreamSource(s.stream);
+ s.an=ctx.createAnalyser();s.an.fftSize=1024;s.values=new Float32Array(s.an.fftSize);s.mic.connect(s.an);
+ s.recDest=ctx.createMediaStreamDestination();try{s.recDest.channelCount=1}catch{}
+ s.mix=ctx.createDynamicsCompressor();s.mix.threshold.value=-14;s.mix.ratio.value=4;s.mix.knee.value=12;s.mix.attack.value=.004;s.mix.release.value=.18;
+ s.sourceGain=ctx.createGain();s.sourceGain.gain.value=.76;s.sourceGain.connect(s.mix);
+ s.mic.connect(s.mix);s.mix.connect(s.recDest);
+ const tracks=[...s.recDest.stream.getAudioTracks()];
+ if(s.video){
+   const v=cam?.getVideoTracks()[0];if(!v||v.readyState!=='live')throw Error('Kamera belum aktif. Hidupkan kamera dahulu.');
+   tracks.push(v)
+ }
+ s.output=new MediaStream(tracks);
+ s.mr=recorder(s.output,s.video);s.stopped=new Promise(resolve=>s.mr.onstop=()=>{resolve();if(!s.done&&s.started)finish(s,true,'Peranti menghentikan rakaman. Semak fail sebelum digunakan.')});
+ s.mr.ondataavailable=e=>{if(e.data&&e.data.size)s.chunks.push(e.data)};
+ s.mr.onerror=()=>{if(!s.done)finish(s,true,'Rakaman terganggu. Semak fail sebelum digunakan.')};
+ s.mr.start(1000);
+}
+async function launch(kind){
+ if(take||requesting)return;
+ release();
+ const recording=kind!=='practice',test=kind==='test',ten=el('mode').value==='ten';
+ if(position>=endOf()-.06)position=0;
+ const s={kind,recording,video:recording&&!!cam,done:false,started:false,hot:0,peak:0,chunks:[],paused:false,jumped:false,start:test?list[1].begin:position};
+ s.end=test?list[1].talk+5:endOf();take=s;put('error','');setButtons();
+ document.querySelectorAll('.take audio,.take video').forEach(a=>a.pause());
+ stylePhase('Bersedia',false);
+ put('hint',recording?'Benarkan mikrofon apabila diminta. Gunakan fon telinga.':'Sedang menyediakan soalan…');
+ try{
+  if(recording&&(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder))throw Error('Rakaman tidak tersedia. Cuba buka fail terus dengan Chrome atau Edge.');
+  const buf=await sound();s.buffer=audioTrack(buf,list,ten);
+  if(recording){
+   s.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
+   const m=s.stream.getAudioTracks()[0];if(!m||m.readyState!=='live')throw Error('Tiada mikrofon yang aktif.');
+   m.onended=()=>{if(onAir(s))finish(s,true,'Mikrofon terputus. Semak fail ini.')};
+  }
+  await ctx.resume();
+  if(s.video){if(!cam)throw Error('Kamera terputus. Hidupkan kamera sekali lagi.');await el('cameraView').play()}
+  if(recording)wire(s);
+  s.startedAt=performance.now();s.started=true;
+  playFrom(s,s.start,recording ? .85 : .06);
+  put('state',test?'● Ujian':s.video?'● Video':recording?'● Audio':'Latihan');
+  el('state').className=recording?'red':'';
+  put('hint',test?'Jawab soalan pertama. Semak hasilnya selepas lima saat.':recording?'Seret untuk lompat. Rakaman terus berjalan dan bahagian sebelumnya kekal.':'Baca teks ketika “Giliran kau”. Latihan tidak dirakam.');
+  setButtons();window.scrollTo(0,0);
+  const animate=()=>{if(!s.done){frame(s);s.raf=requestAnimationFrame(animate)}};animate();
+  s.tick=setInterval(()=>{if(!s.done&&!s.paused&&!dragging&&ctx.currentTime>s.t0+s.end-s.offset+.45)finish(s,false)},500);
+  keepAwake()
+ }catch(e){
+  s.done=true;
+  try{if(s.mr&&s.mr.state!=='inactive')s.mr.stop()}catch{}
+  clean(s,true);take=null;setButtons();guide(position);
+  put('error',failReason(e,'mikrofon'))
+ }
+}
+function extension(mime,video){
+ const m=mime.toLowerCase();
+ if(m.includes('mp4'))return video?'mp4':'m4a';
+ if(m.includes('ogg'))return video?'ogv':'ogg';
+ return 'webm'
+}
+async function addTake(s,length,partial,warning){
+ if(!s.chunks.length)throw Error('Tiada data rakaman. Uji semula kamera atau mikrofon.');
+ const mime=s.mr.mimeType||s.chunks[0].type||(s.video?'video/webm':'audio/webm');
+ let blob=new Blob(s.chunks,{type:mime}),ext=extension(mime,s.video);
+ const test=s.kind==='test',tag=test?'Ujian':partial?'Separa':s.jumped||s.start>.05?'Petikan':'Penuh';
+ const label='BAK3122-'+(s.video?'Video':'Audio')+'-'+tag+'-'+String(++serial).padStart(2,'0');
+ const place=document.createElement('div');place.className='take';
+ const title=document.createElement('strong'),player=document.createElement(s.video?'video':'audio');
+ player.controls=true;player.playsInline=true;player.preload='metadata';
+ title.textContent=(test?'Ujian ':partial?'Rakaman separa · ':s.jumped||s.start>.05?'Rakaman pilihan · ':'Rakaman penuh · ')+(s.video?'video':'audio')+' · '+fmt(length);
+ place.append(title);if(!s.video)place.append(player);
+ let saved=false;if(!test)unsaved++;
+ const link=(data,suffix,primary)=>{
+   const a=document.createElement('a'),url=URL.createObjectURL(data);
+   a.href=url;a.download=label+'.'+suffix;a.textContent='Simpan '+suffix.toUpperCase();
+   if(primary)a.className='save';
+   a.onclick=()=>{if(!saved&&!test){unsaved--;saved=true}};
+   place.append(a);return url;
+ };
+ const alerts=document.createElement('small');alerts.hidden=true;
+ function notice(msg){alerts.hidden=false;alerts.textContent+=(alerts.textContent?' ':'')+msg}
+ if(s.video){
+  player.src=link(blob,ext,true);place.append(player);
+  player.addEventListener('error',()=>notice('Pratonton video tidak tersedia. Simpan fail dan buka dalam pemain video.'),{once:true});
+  player.addEventListener('loadedmetadata',()=>{
+   if(player.duration===Infinity){
+    const reset=()=>{if(player.currentTime>length-1&&player.paused)player.currentTime=0};
+    player.addEventListener('seeked',reset,{once:true});
+    try{player.currentTime=length+60}catch{}
+   }
+  },{once:true})
+ }else{
+  let primary;
+  try{const audio=await ctx.decodeAudioData(await blob.arrayBuffer());primary=link(wav(audio),'wav',true)}catch{}
+  const second=link(blob,ext,!primary);player.src=primary||second
+ }
+ if(warning)notice(warning);
+ if(s.hot<3||s.peak<.006)notice('Suara mikrofon lemah atau tidak dikesan. Semak hasil rakaman.');
+ place.append(alerts);el('recordings').prepend(place);
+ requestAnimationFrame(()=>place.scrollIntoView({block:'nearest'}))
+}
+async function finish(s,partial,warning=''){
+ if(!onAir(s))return;
+ const previous=current(s),length=(performance.now()-s.startedAt)/1000;
+ s.done=true;dragging=false;haltSource(s);
+ cancelAnimationFrame(s.raf);clearInterval(s.tick);
+ setButtons();
+ try{
+  if(s.recording){
+   stylePhase(s.video?'Menyediakan video':'Menyediakan audio',false);put('sec','');put('hint','Sila tunggu sebelum menutup halaman.');
+   if(s.mr.state!=='inactive')s.mr.stop();
+   await s.stopped;
+   clean(s,s.kind!=='test');await addTake(s,length,partial,warning)
+  }else clean(s);
+  if(s.kind!=='test')position=partial?previous:0;
+  if(position>endOf()-.05)position=0;
+  take=null;setButtons();guide(position);
+  if(s.recording)put('hint',s.kind==='test'?(s.video?'Semak gambar dan kedua-dua suara. Kamera masih aktif untuk rakaman seterusnya.':'Mainkan ujian dan semak kedua-dua suara.'):'Mainkan semula dan simpan fail di bawah sebelum menutup halaman.');
+ }catch(e){clean(s,true);take=null;setButtons();guide(position);put('error',e.message)}
+}
+el('stop').onclick=()=>finish(take,true);
+el('practice').onclick=()=>launch('practice');el('start').onclick=()=>launch('record');el('test').onclick=()=>launch('test');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onAir(take)){if(ctx)ctx.resume().catch(()=>{});keepAwake()}});
+addEventListener('pagehide',()=>{if(take)stopStream(take.stream);cameraOff()});
+addEventListener('beforeunload',e=>{if((take&&take.recording)||unsaved>0){e.preventDefault();e.returnValue=''}});
+ticks();guide(0);setButtons();
+put('unload',saved?'Lupakan fail':'Tukar fail');
+el('unload').onclick=async()=>{
+ if(take)return;
+ if(unsaved&&!confirm('Rakaman belum disimpan. Keluar daripada latihan ini?'))return;
+ if(saved){try{await savedLesson('delete')}catch{put('error','Pelayar tidak dapat mengeluarkan fail yang diingati. Cuba lagi.');return}}
+ unsaved=0;cameraOff();location.reload();
+};
+}
+
+</script></body></html>
